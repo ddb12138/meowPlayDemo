@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23111827'/%3E%3Cpath fill='%23ffd166' d='M4 4h2v3H4zm6 0h2v3h-2zM2 7h2v3H2zm10 0h2v3h-2zM5 8h6v1h1v4h-1v1H5v-1H4V9h1z'/%3E%3C/svg%3E" />
+  <link rel="preload" as="script" href="app.min.js?v=3" />
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/silkscreen-400.woff2" crossorigin />
   <title>发条猫猫 · 新手序章试玩版</title>
   <style>
     @font-face {
@@ -1878,6 +1880,33 @@
       background: linear-gradient(180deg, #ffd166, #e59824);
       transform: translateY(-1px);
     }
+    .welcome-btn-hero.is-loading,
+    .welcome-btn-hero:disabled {
+      background: linear-gradient(180deg, #2b3a55, #1b273d);
+      border-color: #64748b;
+      color: #cbd5e1;
+      box-shadow: 0 4px 0 #090e18;
+      cursor: wait;
+      transform: none;
+      opacity: 0.9;
+    }
+    .welcome-btn-hero.is-loading .px-ico {
+      animation: welcomeGearSpin 1.2s linear infinite;
+    }
+    @keyframes welcomeGearSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .welcome-load-tip {
+      margin: 2px 0 0;
+      font-family: var(--font-pixel-cn);
+      font-size: 12px;
+      color: #94a3b8;
+      letter-spacing: 0.4px;
+    }
+    .welcome-load-tip.is-error {
+      color: #fca5a5;
+    }
     .welcome-btn-sec {
       display: inline-flex;
       align-items: center;
@@ -2513,11 +2542,12 @@
           </h2>
           <p class="welcome-sub">长按上弦 · 听声咔嚓急停 · 自由桌面微缩战棋</p>
           <div class="welcome-cta-row">
-            <button id="btnWelcomeTutorial" type="button" class="welcome-btn-hero">
-              <svg class="px-ico"><use href="#px-cards"/></svg>
-              <span>开始新手试玩</span>
+            <button id="btnWelcomeTutorial" type="button" class="welcome-btn-hero is-loading" disabled>
+              <svg class="px-ico"><use href="#px-gear"/></svg>
+              <span>正在加载资源…</span>
             </button>
           </div>
+          <p id="welcomeLoadTip" class="welcome-load-tip">首次打开正在加载音频与素材，请稍候…</p>
         </div>
       </div>
 
@@ -2873,11 +2903,6 @@
   </div>
 
   <script>window.WINDING_CAT_CONFIG = {"tutorialOnly": true};</script>
-  <script src="sprites.js?v=2"></script>
-  <script src="enemies.js?v=2"></script>
-  <script src="relics.js?v=2"></script>
-  <script src="audio.js?v=2"></script>
-  <script src="battle.js?v=2"></script>
-  <script src="main.js?v=2"></script>
+  <script src="app.min.js?v=3" defer onerror="var t=document.getElementById('welcomeLoadTip');if(t){t.textContent='网络波动导致脚本加载失败，请刷新页面重试';t.classList.add('is-error');}var b=document.getElementById('btnWelcomeTutorial');if(b){b.classList.remove('is-loading');b.disabled=false;b.onclick=function(){location.reload();};var s=b.querySelector('span');if(s)s.textContent='点击刷新重试';}"></script>
 </body>
 </html>
