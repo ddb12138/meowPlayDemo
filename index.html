@@ -1,0 +1,2905 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23111827'/%3E%3Cpath fill='%23ffd166' d='M4 4h2v3H4zm6 0h2v3h-2zM2 7h2v3H2zm10 0h2v3h-2zM5 8h6v1h1v4h-1v1H5v-1H4V9h1z'/%3E%3C/svg%3E" />
+  <title>发条猫猫 · 新手序章试玩版</title>
+  <style>
+    @font-face {
+      font-family: "Silkscreen";
+      src: url("assets/fonts/silkscreen-400.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Silkscreen";
+      src: url("assets/fonts/silkscreen-700.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      --font-ui: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+      --font-pixel-num: "Silkscreen", "SF Mono", "Menlo", "Consolas", monospace;
+      --font-pixel-cn: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+
+    /* Unified 16x16 Pixel-Art SVG Icon System (replaces OS emojis across Play UI) */
+    .px-ico {
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      vertical-align: -2px;
+      flex-shrink: 0;
+      image-rendering: pixelated;
+      shape-rendering: crispEdges;
+    }
+    .px-ico-sm { width: 13px; height: 13px; vertical-align: -1px; }
+    .px-ico-lg { width: 28px; height: 28px; vertical-align: -4px; }
+    .px-ico-heart { width: 16px; height: 16px; vertical-align: middle; }
+    .px-num {
+      font-family: var(--font-pixel-num);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.4px;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: #090e18;
+      background-image:
+        radial-gradient(ellipse 85% 65% at 50% 34%, rgba(28, 43, 72, 0.72) 0%, rgba(11, 16, 27, 0.94) 68%, #070b13 100%),
+        radial-gradient(rgba(148, 163, 184, 0.065) 1px, transparent 1px);
+      background-size: 100% 100%, 22px 22px;
+      color: #f1f5f9;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 14px 24px;
+      gap: 12px;
+    }
+    body.mode-play {
+      justify-content: center;
+      padding: 14px 16px 20px;
+      gap: 0;
+    }
+
+    /* Unified Indie Game Viewport Shell (Step 1: Replaces 6 stacked web boxes with one cohesive iron-box frame) */
+    .game-frame {
+      position: relative;
+      width: 100%;
+      max-width: 906px;
+      background: #111827;
+      border: 2px solid #2b3a55;
+      border-radius: 6px;
+      box-shadow:
+        0 26px 70px rgba(0, 0, 0, 0.78),
+        0 0 0 1px #060911,
+        inset 0 0 0 1px rgba(212, 168, 83, 0.24);
+      overflow: visible;
+      display: flex;
+      flex-direction: column;
+    }
+    /* Subtle 4-corner brass rivets framing the iron-box viewport */
+    .game-frame::before,
+    .game-frame::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      right: 5px;
+      height: 4px;
+      pointer-events: none;
+      z-index: 20;
+      background:
+        radial-gradient(circle at 2px 2px, #d4a853 0 1.6px, transparent 1.9px) left center / 6px 4px no-repeat,
+        radial-gradient(circle at calc(100% - 2px) 2px, #d4a853 0 1.6px, transparent 1.9px) right center / 6px 4px no-repeat;
+      opacity: 0.72;
+    }
+    .game-frame::before { top: 5px; }
+    .game-frame::after { bottom: 5px; }
+
+    /* Hide HUD chrome cleanly during full-frame Welcome / Card Onboarding in Play Mode */
+    body.mode-play.is-overlay-open .hud-bar,
+    body.mode-play.is-overlay-open .relic-tray,
+    body.mode-play.is-overlay-open .stage-flow-bar {
+      display: none !important;
+    }
+
+    /* Discreet top-right Debug Entry in Play Mode (never pollutes the game viewport) */
+    .dev-corner-bar {
+      position: fixed;
+      top: 12px;
+      right: 14px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    body.mode-debug .dev-corner-bar {
+      display: none;
+    }
+
+    /* Tutorial-Only Playtest Mode: seal off main campaign & debug workbench */
+    body.mode-tutorial-only .dev-corner-bar,
+    body.mode-tutorial-only #btnWelcomeStart,
+    body.mode-tutorial-only #btnCardTutSkip,
+    body.mode-tutorial-only #btnCardTutPlayNow,
+    body.mode-tutorial-only #btnExitTutorial {
+      display: none !important;
+    }
+    .tutorial-only-badge {
+      display: none;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 209, 102, 0.55);
+      background: rgba(255, 209, 102, 0.14);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      vertical-align: middle;
+    }
+    body.mode-tutorial-only .tutorial-only-badge {
+      display: inline-flex;
+    }
+    canvas {
+      touch-action: manipulation;
+      -webkit-touch-callout: none;
+    }
+    .portrait-tip {
+      display: none;
+      width: 100%;
+      max-width: 906px;
+      margin-bottom: 8px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      background: rgba(25, 34, 54, 0.92);
+      color: #fde68a;
+      font-size: 12px;
+      text-align: center;
+      line-height: 1.5;
+    }
+    @media (max-width: 720px) and (orientation: portrait) {
+      .portrait-tip {
+        display: block;
+      }
+    }
+    .dev-corner-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(17, 24, 39, 0.78);
+      border: 1px solid #334563;
+      color: #cbd5e1;
+      border-radius: 5px;
+      padding: 5px 11px;
+      font-family: var(--font-pixel-cn);
+      font-size: 12px;
+      font-weight: 400;
+      opacity: 0.65;
+      transition: opacity 0.16s, border-color 0.16s, color 0.16s, background 0.16s;
+      box-shadow: none;
+    }
+    .dev-corner-btn .px-ico {
+      width: 18px;
+      height: 18px;
+      vertical-align: middle;
+    }
+    .dev-corner-btn:hover {
+      opacity: 1;
+      background: #1e293b;
+      border-color: #d4a853;
+      color: #fde68a;
+    }
+
+    .header {
+      width: 100%;
+      max-width: 906px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .title-group h1 {
+      margin: 0;
+      font-size: 18px;
+      color: #ffd166;
+      letter-spacing: 1px;
+    }
+    .title-group p {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .beat-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #151e30;
+      border: 1.5px solid #2d3e5c;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+    .beat-dots {
+      display: flex;
+      gap: 5px;
+    }
+    .beat-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: #24324a;
+      transition: transform 0.06s, background 0.06s;
+    }
+    .beat-dot.active {
+      background: #ffd166;
+      transform: scale(1.24);
+      box-shadow: 0 0 8px #ffd166;
+    }
+    button {
+      background: #1d293e;
+      color: #e2e8f0;
+      border: 1.5px solid #3a4e70;
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #090e18;
+      transition: background 0.12s, border-color 0.12s, transform 0.08s, box-shadow 0.08s;
+    }
+    button:hover {
+      background: #273754;
+      border-color: #5b749e;
+      color: #f8fafc;
+    }
+    button:active {
+      transform: translateY(1.5px);
+      box-shadow: 0 0 0 #090e18;
+    }
+    button.primary {
+      background: linear-gradient(180deg, #ebb447 0%, #c9851e 100%);
+      border-color: #fde68a;
+      color: #14121f;
+      box-shadow: 0 3px 0 #6e4209, inset 0 1px 0 rgba(255, 250, 220, 0.55);
+    }
+    button.primary:hover {
+      background: linear-gradient(180deg, #f7c75b 0%, #db9525 100%);
+      border-color: #fff3b0;
+      color: #14121f;
+    }
+    button.primary:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #6e4209;
+    }
+
+    /* Stamina HUD with Physical Scale Breathing, Strong Spend-Surge & Ghost Trail */
+    @keyframes hudBreath {
+      0%, 100% {
+        border-color: #3d3b66;
+        box-shadow: 0 0 8px rgba(76, 201, 240, 0.14);
+      }
+      50% {
+        border-color: #6366f1;
+        box-shadow: 0 0 18px rgba(128, 237, 153, 0.28);
+      }
+    }
+    @keyframes trackBreath {
+      0%, 100% {
+        transform: scale(1, 1);
+        box-shadow: 0 0 4px rgba(76, 201, 240, 0.18);
+      }
+      50% {
+        transform: scale(1.012, 1.14);
+        box-shadow: 0 0 14px rgba(128, 237, 153, 0.36);
+      }
+    }
+    @keyframes hudBreathLow {
+      0%, 100% {
+        border-color: #9a3412;
+        box-shadow: 0 0 8px rgba(249, 115, 22, 0.22);
+      }
+      50% {
+        border-color: #f97316;
+        box-shadow: 0 0 20px rgba(249, 115, 22, 0.48);
+      }
+    }
+    @keyframes trackBreathLow {
+      0%, 100% {
+        transform: scale(1, 1);
+        box-shadow: 0 0 6px rgba(249, 115, 22, 0.28);
+      }
+      50% {
+        transform: scale(1.016, 1.18);
+        box-shadow: 0 0 18px rgba(249, 115, 22, 0.58);
+      }
+    }
+    @keyframes hudWindingPulse {
+      0%, 100% {
+        border-color: #e09f3e;
+        box-shadow: 0 0 12px rgba(255, 209, 102, 0.3);
+      }
+      50% {
+        border-color: #ffd166;
+        box-shadow: 0 0 24px rgba(255, 209, 102, 0.58);
+      }
+    }
+    @keyframes hudSpendSurge {
+      0% {
+        transform: scale(1);
+        border-color: #ffd166;
+        box-shadow: 0 0 12px rgba(255, 209, 102, 0.4);
+      }
+      22% {
+        transform: scale(1.028);
+        border-color: #fff3b0;
+        box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.45), 0 0 32px rgba(255, 209, 102, 0.72);
+      }
+      55% {
+        transform: scale(1.012);
+        border-color: #ffd166;
+        box-shadow: 0 0 22px rgba(255, 209, 102, 0.48);
+      }
+      100% {
+        transform: scale(1);
+        border-color: #3d3b66;
+        box-shadow: 0 0 8px rgba(76, 201, 240, 0.14);
+      }
+    }
+    @keyframes trackSpendSurge {
+      0% {
+        transform: scale(1, 1);
+      }
+      20% {
+        transform: scale(1.024, 1.42);
+        border-color: #fff3b0;
+        box-shadow: 0 0 22px rgba(255, 209, 102, 0.85);
+      }
+      52% {
+        transform: scale(1.012, 1.20);
+        border-color: #ffd166;
+        box-shadow: 0 0 14px rgba(255, 209, 102, 0.55);
+      }
+      100% {
+        transform: scale(1, 1);
+        border-color: #47456e;
+        box-shadow: none;
+      }
+    }
+    @keyframes barSheen {
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(320%); }
+    }
+    @keyframes staminaPop {
+      0% { transform: scale(1); text-shadow: none; }
+      28% { transform: scale(1.44); color: #fff3b0; text-shadow: 0 0 16px rgba(255, 209, 102, 0.95); }
+      100% { transform: scale(1); text-shadow: none; }
+    }
+    @keyframes floatCostUp {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.75); }
+      18% { opacity: 1; transform: translate(-50%, -8px) scale(1.22); }
+      70% { opacity: 1; transform: translate(-50%, -22px) scale(1.0); }
+      100% { opacity: 0; transform: translate(-50%, -34px) scale(0.92); }
+    }
+
+    .hud-bar {
+      width: 100%;
+      background: linear-gradient(180deg, #1a253a 0%, #121a2b 100%);
+      border: none;
+      border-bottom: 1.5px solid #2b3b57;
+      border-radius: 4px 4px 0 0;
+      padding: 7px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: relative;
+      z-index: 6;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .hud-stage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 3px;
+      background: #0d1422;
+      border: 1px solid rgba(212, 168, 83, 0.55);
+      color: #f5d078;
+      font-family: var(--font-pixel-num);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      font-variant-numeric: tabular-nums;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65);
+    }
+    .hud-center {
+      flex: 1;
+      min-width: 210px;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .hud-stamina-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      line-height: 1;
+    }
+    .hud-stamina-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #94a3b8;
+      font-family: var(--font-pixel-cn);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .hud-carry-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 3px;
+      background: rgba(13, 20, 34, 0.85);
+      border: 1px solid #2e405e;
+      color: #94a3b8;
+      font-family: var(--font-pixel-cn);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: help;
+      font-variant-numeric: tabular-nums;
+    }
+    .hud-carry-pill:hover {
+      border-color: #d4a853;
+      color: #fde68a;
+    }
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .hud-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 9px;
+      font-family: var(--font-pixel-cn);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      border-radius: 4px;
+      background: #172236;
+      border: 1px solid #35496b;
+      color: #cbd5e1;
+      box-shadow: 0 2px 0 #090e18;
+      white-space: nowrap;
+    }
+    .hud-icon-btn:hover {
+      background: #22324d;
+      border-color: #647ea8;
+      color: #f8fafc;
+    }
+    .hud-icon-btn.hud-icon-accent {
+      background: linear-gradient(180deg, #2d3e5e 0%, #1d2a42 100%);
+      border-color: rgba(212, 168, 83, 0.65);
+      color: #fde68a;
+    }
+    .hud-icon-btn.hud-icon-accent:hover {
+      background: linear-gradient(180deg, #3a4f75 0%, #243554 100%);
+      border-color: #ffd166;
+    }
+    @media (max-width: 720px) {
+      .hud-bar {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 7px 10px;
+      }
+      .hud-center {
+        order: 3;
+        min-width: 100%;
+        max-width: none;
+      }
+    }
+    .hud-bar.low-stamina {
+      animation: hudBreathLow 1.25s ease-in-out infinite;
+    }
+    .hud-bar.is-winding {
+      animation: hudWindingPulse 0.65s ease-in-out infinite;
+    }
+    .hud-bar.tut-spotlight {
+      border-color: #ffd166 !important;
+      box-shadow: inset 0 0 0 1px rgba(255, 209, 102, 0.55), 0 0 22px rgba(255, 209, 102, 0.45) !important;
+    }
+    .hud-bar.after-spend {
+      animation: hudSpendSurge 0.72s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      z-index: 8;
+    }
+    .stamina-value-num {
+      display: inline-block;
+      color: #86efac;
+      font-family: var(--font-pixel-num);
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.4px;
+      transform-origin: left center;
+    }
+    .stamina-value-num.pop {
+      animation: staminaPop 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .stamina-spent-chip {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-family: var(--font-pixel-num);
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(255, 159, 28, 0.2);
+      border: 1px solid #f59e0b;
+      color: #fde68a;
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .stamina-spent-chip.show {
+      opacity: 1;
+    }
+    .stamina-track-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .stamina-track {
+      position: relative;
+      width: 100%;
+      height: 13px;
+      background: #080d16;
+      border: 1.5px solid #354868;
+      border-radius: 3px;
+      overflow: hidden;
+      transform-origin: center;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85);
+    }
+    .hud-bar.low-stamina .stamina-track {
+      animation: trackBreathLow 1.15s ease-in-out infinite;
+    }
+    .hud-bar.after-spend .stamina-track {
+      animation: trackSpendSurge 0.72s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    .stamina-ghost {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 100%;
+      background: linear-gradient(90deg, rgba(255, 159, 28, 0.72), rgba(255, 243, 176, 0.92));
+      transition: width 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .stamina-ghost.instant {
+      transition: none;
+    }
+    .stamina-fill {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #10b981 0%, #34d399 55%, #f5d078 100%);
+      transition: width 0.08s linear, background 0.25s ease;
+      overflow: hidden;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.32), inset 0 -2px 0 rgba(0, 0, 0, 0.28);
+    }
+    .stamina-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0 18px,
+        rgba(8, 13, 22, 0.42) 18px 20px
+      );
+      pointer-events: none;
+    }
+    /* 4-tier mechanical stamina states (refined clockwork gauge colors instead of neon RGB rainbow) */
+    .hud-bar.tier-rainbow .stamina-fill {
+      background: linear-gradient(90deg, #10b981 0%, #34d399 48%, #f5d078 100%);
+    }
+    .hud-bar.tier-green .stamina-fill {
+      background: linear-gradient(90deg, #0ea5e9 0%, #34d399 100%);
+    }
+    .hud-bar.tier-amber .stamina-fill {
+      background: linear-gradient(90deg, #b45309 0%, #f59e0b 65%, #fde047 100%);
+    }
+    .hud-bar.tier-red .stamina-fill {
+      background: linear-gradient(90deg, #991b1b 0%, #ef4444 65%, #fb923c 100%);
+    }
+    .hud-bar.is-winding .stamina-ghost {
+      opacity: 0.24;
+    }
+    .hud-bar.is-winding .stamina-fill {
+      transition: background 0.25s ease;
+    }
+    .hud-bar.is-winding .stamina-fill::after {
+      animation-duration: 0.9s;
+    }
+    .stamina-ticks {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .stamina-ticks span {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(16, 15, 28, 0.55);
+    }
+    .stamina-float-cost {
+      position: absolute;
+      top: -6px;
+      z-index: 10;
+      pointer-events: none;
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffd166;
+      text-shadow: 0 2px 0 #090812, 0 0 10px rgba(255, 159, 28, 0.85);
+      animation: floatCostUp 1.05s ease-out forwards;
+    }
+
+    /* Live Spliced Stamina-Bar-to-Cat Siphon Stream */
+    @keyframes siphonJitter {
+      0%, 100% { transform: translate(0, 0) scaleY(1); }
+      25% { transform: translate(-1.5px, 0.5px) scaleY(0.96); }
+      50% { transform: translate(1.5px, -0.5px) scaleY(0.93); }
+      75% { transform: translate(-1px, -0.5px) scaleY(0.97); }
+    }
+    .hud-bar.siphon-active {
+      border-color: color-mix(in srgb, #ffd166 calc((1 - var(--drain-rate, 0)) * 100%), #ff2e4c);
+      box-shadow: 0 0 calc(10px + var(--drain-rate, 0) * 26px) rgba(255, 77, 109, calc(0.16 + var(--drain-rate, 0) * 0.56));
+    }
+    .hud-bar.siphon-active .stamina-track {
+      animation: none;
+      border-color: color-mix(in srgb, #facc15 calc((1 - var(--drain-rate, 0)) * 100%), #ff2e4c);
+      box-shadow: inset 0 0 calc(5px + var(--drain-rate, 0) * 14px) rgba(255, 46, 76, calc(0.14 + var(--drain-rate, 0) * 0.52));
+    }
+    .hud-bar.siphon-heavy .stamina-track {
+      animation: siphonJitter 0.14s linear infinite !important;
+    }
+    .siphon-bridge-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 30;
+    }
+    /* Guide Pagination Controls & Page 1 Stamina Visual Showcase */
+    .guide-tabs {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .guide-tab {
+      padding: 5px 11px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: #121122;
+      border: 1.5px solid #383659;
+      color: #94a3b8;
+    }
+    .guide-tab.active {
+      background: rgba(255, 209, 102, 0.16);
+      border-color: #ffd166;
+      color: #ffd166;
+    }
+    .guide-page {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .guide-stamina-stage {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 2px solid #353357;
+      background: #0e0d1a;
+    }
+    .stamina-tier-legend {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 640px) {
+      .stamina-tier-legend { grid-template-columns: repeat(2, 1fr); }
+    }
+    .legend-chip {
+      background: #121122;
+      border: 1.5px solid #353357;
+      border-radius: 7px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11px;
+      color: #cbd5e1;
+      text-align: center;
+    }
+    .legend-bar {
+      height: 8px;
+      border-radius: 999px;
+    }
+    .guide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    /* In-Stage Floating Toast Pill (replaces the blog-style yellow-left-border banner) */
+    .timing-banner {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      z-index: 7;
+      max-width: calc(100% - 36px);
+      background: rgba(11, 16, 27, 0.86);
+      border: 1px solid rgba(212, 168, 83, 0.38);
+      padding: 5px 14px;
+      border-radius: 4px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: #e2e8f0;
+      text-align: center;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .timing-banner::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      margin-right: 8px;
+      vertical-align: 1px;
+      background: #f5d078;
+      transform: rotate(45deg);
+      box-shadow: 0 0 6px rgba(245, 208, 120, 0.55);
+    }
+
+    /* Main Canvas Stage (edge-to-edge inside .game-frame) */
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: #0d1321;
+    }
+    #stage {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .stage-back-btn {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 5;
+      background: rgba(24, 22, 42, 0.92);
+      border: 2px solid #818cf8;
+      color: #f8fafc;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+    .stage-back-btn:hover {
+      background: #36335c;
+      border-color: #ffd166;
+    }
+    .stage-back-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .hidden {
+      display: none !important;
+    }
+
+    /* BGM Expandable Scheme Tree (方案展开树) */
+    .track-bar-head {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .track-bar-head strong {
+      color: #ffd166;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+    .track-tree {
+      width: 100%;
+      max-width: 900px;
+      background: #141325;
+      border: 2px solid #383659;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .scheme-node {
+      background: #1b1a2e;
+      border: 1.5px solid #323052;
+      border-radius: 8px;
+      overflow: hidden;
+      transition: border-color 0.14s, box-shadow 0.14s;
+    }
+    .scheme-node.has-active {
+      border-color: rgba(255, 209, 102, 0.72);
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.12);
+    }
+    .scheme-toggle {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .scheme-toggle:hover {
+      background: #23213c;
+    }
+    .scheme-toggle:active {
+      transform: none;
+    }
+    .scheme-left {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .scheme-arrow {
+      display: inline-block;
+      width: 14px;
+      color: #94a3b8;
+      font-size: 12px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .scheme-node.open .scheme-arrow {
+      color: #ffd166;
+    }
+    .scheme-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .scheme-node.has-active .scheme-title {
+      color: #ffd166;
+    }
+    .scheme-desc {
+      font-size: 11.5px;
+      font-weight: 400;
+      color: #94a3b8;
+    }
+    .scheme-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .scheme-playing-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: #161424;
+      background: #ffd166;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .scheme-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: #282645;
+      border: 1px solid #44416d;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .scheme-children {
+      position: relative;
+      border-top: 1px solid #2b2948;
+      background: #151427;
+      padding: 9px 12px 10px 26px;
+    }
+    .scheme-children::before {
+      content: "";
+      position: absolute;
+      left: 15px;
+      top: 8px;
+      bottom: 10px;
+      width: 2px;
+      border-radius: 2px;
+      background: #3d3a63;
+    }
+    .scheme-track-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 640px) {
+      .scheme-track-grid { grid-template-columns: 1fr; }
+    }
+    .track-btn {
+      background: #1b1a2e;
+      border: 1.5px solid #383659;
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .track-btn:hover {
+      background: #252340;
+      border-color: #6366f1;
+    }
+    .track-btn.active {
+      background: rgba(255, 209, 102, 0.14);
+      border-color: #ffd166;
+      box-shadow: 0 0 10px rgba(255, 209, 102, 0.18);
+    }
+    .track-btn .t-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .track-btn.active .t-name {
+      color: #ffd166;
+    }
+    .track-btn .t-tag {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    /* Bottom panels: Curve + Tuning */
+    .bottom-grid {
+      width: 100%;
+      max-width: 900px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 760px) {
+      .bottom-grid { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: #1b1a2e;
+      border: 2px solid #383659;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .panel h2 {
+      margin: 0;
+      font-size: 14px;
+      color: #c7d2fe;
+    }
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .control-row input[type="range"] {
+      flex: 1;
+      accent-color: #ffd166;
+    }
+    .control-row select {
+      background: #100f1c;
+      color: #f8fafc;
+      border: 1px solid #524f7d;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    #curveCanvas {
+      width: 100%;
+      height: 148px;
+      border-radius: 6px;
+      border: 1px solid #383659;
+    }
+
+    /* Interactive 3-Step Tutorial Bar (docked cleanly inside .game-frame) */
+    .tutorial-bar {
+      width: 100%;
+      background: linear-gradient(90deg, rgba(24, 37, 64, 0.96), rgba(16, 24, 42, 0.98));
+      border-bottom: 1.5px solid rgba(212, 168, 83, 0.65);
+      padding: 9px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .tut-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tut-steps {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .tut-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(15, 14, 30, 0.6);
+      border: 1px solid #4f4d73;
+      color: #94a3b8;
+    }
+    .tut-pill.active {
+      background: #ffd166;
+      border-color: #fff3b0;
+      color: #161424;
+    }
+    .tut-pill.done {
+      background: rgba(74, 222, 128, 0.2);
+      border-color: #4ade80;
+      color: #86efac;
+    }
+    .tut-body {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #f8fafc;
+    }
+    .tut-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .tut-actions button {
+      padding: 5px 11px;
+      font-size: 12px;
+    }
+
+    /* Audio & Visual Cue Guide Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(7, 6, 15, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .guide-modal {
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #18172b;
+      border: 2px solid #ffd166;
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+    }
+    .guide-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .guide-head h2 {
+      margin: 0;
+      font-size: 18px;
+      color: #ffd166;
+    }
+    .cue-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .cue-grid { grid-template-columns: 1fr; }
+    }
+    .cue-card {
+      background: #121122;
+      border: 2px solid #353357;
+      border-radius: 8px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+    .cue-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .cue-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cue-tools button {
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+    .cue-thumb-wrap {
+      position: relative;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1.5px solid #2d2b4a;
+      background: #0d0c18;
+      cursor: zoom-in;
+      transition: border-color 0.14s, transform 0.12s;
+    }
+    .cue-thumb-wrap:hover {
+      border-color: #ffd166;
+      transform: translateY(-1px);
+    }
+    .cue-thumb {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 320 / 150;
+    }
+    .cue-zoom-tag {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      background: rgba(12, 11, 24, 0.78);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      color: #fde68a;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    /* Hover "?" Tip Button & Floating Popover */
+    .tip-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .tip-btn {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #23213d;
+      border: 1.5px solid #6366f1;
+      color: #c7d2fe;
+    }
+    .tip-btn:hover, .tip-btn:focus {
+      background: #ffd166;
+      border-color: #fff3b0;
+      color: #161424;
+      outline: none;
+    }
+    .tip-pop {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 240px;
+      z-index: 30;
+      background: rgba(14, 13, 28, 0.97);
+      border: 1.5px solid #ffd166;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #e2e8f0;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity 0.14s, transform 0.14s, visibility 0.14s;
+      pointer-events: none;
+    }
+    .tip-wrap:hover .tip-pop,
+    .tip-wrap:focus-within .tip-pop {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    /* Lightbox Zoom Modal for inspecting a cue thumbnail in full detail */
+    .zoom-modal {
+      width: 100%;
+      max-width: 620px;
+      background: #18172b;
+      border: 2px solid #ffd166;
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 52px rgba(0, 0, 0, 0.75);
+    }
+    #zoomCanvas {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 2px solid #383659;
+      background: #0d0c18;
+    }
+
+    /* M2 Integrated Bottom Action Console inside .game-frame */
+    .stage-flow-bar {
+      width: 100%;
+      background: linear-gradient(180deg, #141e32 0%, #0d1422 100%);
+      border: none;
+      border-top: 1.5px solid #2b3b57;
+      border-radius: 0 0 4px 4px;
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .stage-flow-bar button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 13px;
+      font-family: var(--font-pixel-cn);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+    .scene-toggle-btn {
+      background: linear-gradient(180deg, #1e2d48 0%, #152036 100%);
+      border: 1.5px solid #4a6391;
+      color: #fde68a;
+    }
+    .scene-toggle-btn.is-tabletop {
+      background: linear-gradient(180deg, #332518 0%, #241910 100%);
+      border-color: #c9963b;
+      color: #fde68a;
+    }
+    /* Pixel-Art Enemy Roster Preview (Real sprite portraits matching Master A timeline badges!) */
+    .enemy-preview-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: #0b111e;
+      border: 1px solid #4c2d3e;
+      border-radius: 4px;
+      padding: 3px 10px 3px 9px;
+      min-height: 34px;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.72);
+    }
+    .enemy-preview-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-pixel-cn);
+      font-size: 12px;
+      color: #fda4af;
+      letter-spacing: 0.4px;
+      padding-right: 4px;
+      border-right: 1px solid rgba(253, 164, 175, 0.22);
+    }
+    .enemy-unit-list {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .enemy-unit-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: help;
+    }
+    .enemy-avatar-box {
+      width: 26px;
+      height: 26px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #1d263b 0%, #111827 100%);
+      border: 1.5px solid #8a4456;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 3px rgba(0, 0, 0, 0.6);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .enemy-avatar-box.is-elite {
+      border-color: #e0a938;
+      background: linear-gradient(180deg, #302617 0%, #181410 100%);
+    }
+    .enemy-avatar-box.is-boss {
+      border-color: #f43f5e;
+      background: linear-gradient(180deg, #3c1421 0%, #1c0c14 100%);
+      box-shadow: 0 0 8px rgba(244, 63, 94, 0.42);
+    }
+    .enemy-avatar-box img {
+      width: 24px;
+      height: 24px;
+      image-rendering: pixelated;
+      display: block;
+    }
+    .enemy-count-badge {
+      font-family: var(--font-pixel-num);
+      font-size: 11px;
+      font-weight: 700;
+      color: #fecdd3;
+      letter-spacing: 0.3px;
+    }
+    /* Poker-Hand Style Ultimate Skill Dock: integrated smoothly at bottom of .game-frame */
+    .skill-dock {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 10px 14px 12px;
+      background: #0d1422;
+      border-top: 1px solid #24334d;
+      border-radius: 0 0 4px 4px;
+      align-items: end;
+    }
+    @media (max-width: 680px) {
+      .skill-dock { grid-template-columns: repeat(2, 1fr); }
+    }
+    @keyframes pokerReadyHop {
+      0%, 100% {
+        transform: translateY(-6px) scale(1);
+        box-shadow: 0 8px 18px rgba(255, 209, 102, 0.32);
+      }
+      45% {
+        transform: translateY(-16px) scale(1.03);
+        box-shadow: 0 14px 28px rgba(255, 77, 109, 0.58);
+      }
+    }
+    @keyframes perimeterGlow {
+      0%, 100% { filter: drop-shadow(0 0 3px rgba(255, 209, 102, 0.55)); }
+      50% { filter: drop-shadow(0 0 9px rgba(255, 77, 109, 0.95)); }
+    }
+    .skill-card {
+      position: relative;
+      background: linear-gradient(180deg, #1f1d36, #141326);
+      border-radius: 11px;
+      padding: 11px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      touch-action: none;
+      /* Poker-card peek state: slightly tucked down until hovered or ready! */
+      transform: translateY(10px);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s, background 0.2s;
+      overflow: visible;
+    }
+    /* Expanding poker card on hover reveals full skill details! */
+    .skill-card:hover {
+      transform: translateY(-14px) scale(1.04) !important;
+      z-index: 12;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65);
+    }
+    .skill-card.ready {
+      background: linear-gradient(180deg, rgba(138, 22, 56, 0.92), rgba(35, 18, 42, 0.97));
+      animation: pokerReadyHop 1.15s ease-in-out infinite;
+    }
+    .skill-card.aiming {
+      transform: translateY(-18px) scale(1.06) !important;
+      animation: none !important;
+      z-index: 15;
+      box-shadow: 0 0 0 3px #fff3b0, 0 16px 34px rgba(255, 46, 76, 0.72) !important;
+    }
+    .skill-card.dead {
+      opacity: 0.34;
+      filter: grayscale(0.85);
+      pointer-events: none;
+      transform: translateY(14px);
+    }
+    /* SVG Perimeter Energy Border wrapping all 4 edges of the card! */
+    .skill-perimeter-svg {
+      position: absolute;
+      inset: -2px;
+      width: calc(100% + 4px);
+      height: calc(100% + 4px);
+      pointer-events: none;
+      overflow: visible;
+    }
+    .skill-perimeter-track {
+      fill: none;
+      stroke: #343254;
+      stroke-width: 3;
+    }
+    .skill-perimeter-fill {
+      fill: none;
+      stroke: #38bdf8;
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.32s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.2s;
+    }
+    .skill-card.ready .skill-perimeter-fill {
+      stroke: #ffd166;
+      stroke-width: 4.5;
+      animation: perimeterGlow 1.15s ease-in-out infinite;
+    }
+    .skill-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .skill-hp-track {
+      width: 100%;
+      height: 8px;
+      background: #0d0c1a;
+      border-radius: 4px;
+      border: 1px solid #353357;
+      overflow: hidden;
+      position: relative;
+    }
+    .skill-hp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #4ade80);
+      transition: width 0.2s;
+    }
+    .skill-shield-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 4px;
+      background: rgba(125, 211, 252, 0.92);
+    }
+    .skill-pips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    .skill-pip {
+      height: 7px;
+      border-radius: 3px;
+      background: #252340;
+      border: 1px solid #3b3963;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .skill-pip.lit {
+      background: #38bdf8;
+      border-color: #7dd3fc;
+      box-shadow: 0 0 6px rgba(56, 189, 248, 0.55);
+    }
+    .skill-card.ready .skill-pip.lit {
+      background: #ffd166;
+      border-color: #fff3b0;
+      box-shadow: 0 0 8px rgba(255, 209, 102, 0.85);
+    }
+    /* Poker-Card Expandable Detail Drawer: tucked cleanly when idle, smoothly unfolds on hover! */
+    .skill-detail-drawer {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.22s ease, opacity 0.2s ease, margin-top 0.2s ease;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      border-top: 1px solid transparent;
+    }
+    .skill-card:hover .skill-detail-drawer,
+    .skill-card.aiming .skill-detail-drawer {
+      max-height: 110px;
+      opacity: 1;
+      margin-top: 3px;
+      padding-top: 5px;
+      border-top-color: rgba(255, 255, 255, 0.12);
+    }
+    .skill-ready-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: #ff2e4c;
+      color: #fff3b0;
+      border: 1px solid #ffd166;
+    }
+
+    /* Post-Battle Minimalist Damage Chart Modal */
+    .dmg-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dmg-row {
+      display: grid;
+      grid-template-columns: 118px 1fr 56px;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .dmg-track {
+      height: 16px;
+      background: #100f1c;
+      border-radius: 5px;
+      border: 1px solid #353357;
+      overflow: hidden;
+    }
+    .dmg-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hearts-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      line-height: 1;
+    }
+
+    /* M3 Clockwork Relic Strip (integrated inside .game-frame; auto-collapsed when empty in Play Mode!) */
+    .relic-tray {
+      width: 100%;
+      background: #0f1726;
+      border-bottom: 1px solid #24334d;
+      padding: 5px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+    }
+    body.mode-play .relic-tray.is-empty {
+      display: none !important;
+    }
+    .relic-tray-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #94a3b8;
+      margin-right: 2px;
+    }
+    .relic-empty-hint {
+      font-size: 12px;
+      color: #64748b;
+    }
+    @keyframes relicTriggerPop {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 209, 102, 0.85); }
+      35% { transform: scale(1.18); box-shadow: 0 0 0 6px rgba(255, 209, 102, 0.35), 0 0 18px rgba(255, 209, 102, 0.85); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 209, 102, 0); }
+    }
+    .relic-chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1.5px solid #4f4d73;
+      background: #1e1c36;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f8fafc;
+      cursor: default;
+      transition: transform 0.14s, border-color 0.14s;
+    }
+    .relic-chip:hover { transform: translateY(-2px); z-index: 25; }
+    .relic-chip.triggered { animation: relicTriggerPop 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+    .relic-chip .relic-pop {
+      position: absolute;
+      left: 0;
+      top: calc(100% + 7px);
+      width: 240px;
+      z-index: 40;
+      background: rgba(14, 13, 28, 0.98);
+      border: 1.5px solid #ffd166;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-weight: 400;
+      line-height: 1.5;
+      color: #e2e8f0;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity 0.14s, transform 0.14s, visibility 0.14s;
+      pointer-events: none;
+    }
+    .relic-chip:hover .relic-pop {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    /* M3 Visual-First 3-Pick-1 Relic Draft Modal */
+    .relic-draft-modal {
+      width: 100%;
+      max-width: 780px;
+      background: linear-gradient(180deg, #1b1932, #121124);
+      border: 2px solid #ffd166;
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.82);
+    }
+    .relic-draft-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 700px) {
+      .relic-draft-grid { grid-template-columns: 1fr; }
+    }
+    .relic-draft-card {
+      position: relative;
+      border-radius: 12px;
+      border: 2px solid #524f7d;
+      padding: 14px 13px 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 9px;
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s, border-color 0.18s;
+    }
+    .relic-draft-card:hover {
+      transform: translateY(-7px) scale(1.025);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.65);
+    }
+    .relic-rarity-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+    .relic-medallion {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      background: rgba(12, 11, 24, 0.72);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.55);
+    }
+    .relic-draft-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .relic-draft-effect {
+      width: 100%;
+      background: rgba(10, 10, 22, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 7px;
+      padding: 7px 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fde68a;
+      line-height: 1.4;
+    }
+    .relic-pick-btn {
+      width: 100%;
+      margin-top: auto;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    /* Compact Relic Sandbox Toggles in Tuning Drawer */
+    .relic-sandbox-wrap {
+      padding-top: 6px;
+      border-top: 1px solid #2e2c4d;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .relic-sandbox-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .relic-toggle-btn {
+      padding: 3px 7px;
+      font-size: 11.5px;
+      border-radius: 6px;
+      border: 1.5px solid #3c3a61;
+      background: #17162a;
+      color: #94a3b8;
+    }
+    .relic-toggle-btn.active {
+      border-color: #ffd166;
+      background: rgba(224, 159, 62, 0.22);
+      color: #fff3b0;
+    }
+    .crank-btn {
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, #422b12, #26190d);
+      color: #fde68a;
+    }
+    .crank-btn:hover:not(:disabled) {
+      background: linear-gradient(180deg, #5c3a14, #332110);
+      border-color: #ffd166;
+    }
+    .crank-btn.crank-active {
+      background: #e09f3e;
+      border-color: #fff3b0;
+      color: #161424;
+      box-shadow: 0 0 18px rgba(255, 209, 102, 0.72);
+    }
+    .crank-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Indie-Game Title / Welcome Screen Overlay inside Main Stage */
+    .welcome-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 42%, rgba(30, 26, 56, 0.78), rgba(11, 10, 22, 0.96) 76%);
+      backdrop-filter: blur(2px);
+      overflow: hidden;
+    }
+    .welcome-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .welcome-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      margin-top: 138px;
+      padding: 0 20px;
+    }
+    .welcome-title {
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-pixel-cn);
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #ffd166;
+      text-shadow: 0 3px 0 #0c101c, 0 0 22px rgba(255, 209, 102, 0.42);
+    }
+    .welcome-sub {
+      margin: 0;
+      font-family: var(--font-pixel-cn);
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+      letter-spacing: 1px;
+    }
+    .welcome-cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .welcome-btn-hero {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 44px;
+      padding: 0 22px;
+      font-family: var(--font-pixel-cn);
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #f5b942, #d4831a);
+      border: 2px solid #fff3b0;
+      color: #161424;
+      box-shadow: 0 4px 0 #6e4209, 0 0 22px rgba(255, 209, 102, 0.35);
+    }
+    .welcome-btn-hero:hover {
+      background: linear-gradient(180deg, #ffd166, #e59824);
+      transform: translateY(-1px);
+    }
+    .welcome-btn-sec {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 44px;
+      padding: 0 20px;
+      font-family: var(--font-pixel-cn);
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #21314d, #162238);
+      border: 2px solid #5b79ad;
+      color: #e2e8f0;
+      box-shadow: 0 4px 0 #090e18;
+    }
+    .welcome-btn-sec:hover {
+      background: linear-gradient(180deg, #2b4064, #1c2c47);
+      border-color: #93c5fd;
+    }
+    .welcome-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      color: #94a3b8;
+      font-family: var(--font-pixel-cn);
+      font-size: 12.5px;
+      padding: 4px 10px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .welcome-link-btn:hover {
+      background: transparent;
+      color: #ffd166;
+    }
+
+    /* Plan C + B Interactive Card-Flip Onboarding Overlay */
+    .card-tut-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 14;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: radial-gradient(circle at 50% 42%, rgba(28, 25, 54, 0.92), rgba(10, 10, 22, 0.98) 78%);
+      overflow: hidden;
+    }
+    .card-tut-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .card-tut-top {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px 0;
+      pointer-events: none;
+      transition: opacity 0.36s ease;
+    }
+    .card-tut-overlay.is-breakout .card-tut-top,
+    .card-tut-overlay.is-breakout .card-tut-footer {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .card-tut-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(18, 17, 36, 0.88);
+      border: 1.5px solid rgba(255, 209, 102, 0.45);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffd166;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+      pointer-events: auto;
+    }
+    .card-tut-badge span {
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+    .card-tut-skip {
+      pointer-events: auto;
+      background: rgba(24, 22, 44, 0.88);
+      border: 1.5px solid #47446e;
+      color: #cbd5e1;
+      padding: 4px 11px;
+      font-size: 12px;
+      border-radius: 999px;
+    }
+    .card-tut-skip:hover {
+      border-color: #ffd166;
+      color: #fff3b0;
+      background: #2f2c52;
+    }
+    .card-tut-footer {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 14px 11px;
+      pointer-events: none;
+      transition: opacity 0.36s ease;
+    }
+    .card-tut-nav-side {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 112px;
+      pointer-events: auto;
+    }
+    .card-tut-nav-side.right {
+      justify-content: flex-end;
+      min-width: 220px;
+    }
+    .card-tut-btn {
+      padding: 6px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-radius: 8px;
+      background: rgba(28, 26, 52, 0.92);
+      border: 1.5px solid #524f7d;
+      color: #f1f5f9;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+    .card-tut-btn:hover {
+      background: #3a3763;
+      border-color: #818cf8;
+    }
+    .card-tut-btn.hero {
+      background: linear-gradient(180deg, #f5b942, #d9891e);
+      border-color: #fff3b0;
+      color: #161424;
+      box-shadow: 0 0 16px rgba(255, 209, 102, 0.42);
+    }
+    .card-tut-btn.hero:hover {
+      background: linear-gradient(180deg, #ffd166, #e59824);
+    }
+    .card-tut-btn.soft-hidden {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .card-tut-hold-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(45, 36, 20, 0.86);
+      border: 1.5px solid rgba(255, 209, 102, 0.65);
+      box-shadow: 0 0 14px rgba(255, 209, 102, 0.24);
+      animation: cardHoldPulse 1.4s ease-in-out infinite;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .card-tut-hold-pill.is-holding {
+      color: #bbf7d0;
+      background: rgba(16, 48, 32, 0.92);
+      border-color: rgba(74, 222, 128, 0.82);
+      box-shadow: 0 0 16px rgba(74, 222, 128, 0.32);
+    }
+    .card-tut-hold-pill.is-release {
+      color: #fff3b0;
+      background: rgba(185, 16, 52, 0.96);
+      border-color: #ff4d6d;
+      box-shadow: 0 0 22px rgba(255, 46, 76, 0.65);
+      animation: cardReleasePulse 0.34s ease-in-out infinite;
+    }
+    @keyframes cardReleasePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+    @keyframes cardHoldPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(255, 209, 102, 0.22); }
+      50% { transform: scale(1.04); box-shadow: 0 0 18px rgba(255, 209, 102, 0.5); }
+    }
+    .card-gear-stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 14, 30, 0.86);
+      border: 1.5px solid #383659;
+      border-radius: 999px;
+      padding: 4px 10px;
+      pointer-events: auto;
+    }
+    .card-gear-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .card-gear-dot:hover {
+      background: rgba(99, 102, 241, 0.14);
+      color: #e2e8f0;
+    }
+    .card-gear-dot .gear-ico {
+      display: inline-block;
+      font-size: 13px;
+      transition: transform 0.25s;
+    }
+    .card-gear-dot.active {
+      background: rgba(255, 209, 102, 0.16);
+      border-color: #ffd166;
+      color: #ffd166;
+    }
+    .card-gear-dot.active .gear-ico {
+      animation: gearSpinSlow 3.6s linear infinite;
+    }
+    .card-gear-dot.done {
+      color: #86efac;
+      border-color: rgba(74, 222, 128, 0.35);
+      background: rgba(74, 222, 128, 0.1);
+    }
+    @keyframes gearSpinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @media (max-width: 720px) {
+      .card-tut-top { padding: 6px 8px 0; }
+      .card-tut-badge { font-size: 10.5px; padding: 3px 8px; gap: 4px; }
+      .card-tut-skip { font-size: 10.5px; padding: 3px 8px; }
+      .card-tut-footer { padding: 0 8px 6px; gap: 4px; }
+      .card-tut-nav-side,
+      .card-tut-nav-side.right { min-width: 0; gap: 4px; flex-wrap: nowrap; }
+      .card-tut-btn { padding: 4px 7px; font-size: 10.5px; white-space: nowrap; }
+      .card-tut-hold-pill { padding: 3px 7px; font-size: 10px; white-space: nowrap; }
+      .card-gear-stepper { padding: 2px 5px; gap: 3px; }
+      .card-gear-dot { padding: 2px 5px; font-size: 10px; gap: 2px; white-space: nowrap; }
+      .card-gear-dot .gear-ico { font-size: 10px; }
+    }
+
+    /* Clean Two-Interface Separation: Normal Play UI vs Developer Debug Workbench */
+    body.mode-play .debug-only {
+      display: none !important;
+    }
+    body.mode-debug .play-only {
+      display: none !important;
+    }
+    body.mode-debug {
+      background: #0d0e1a;
+    }
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      background: #121122;
+      border: 1.5px solid #423f6b;
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .mode-switch-btn {
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: #94a3b8;
+    }
+    .mode-switch-btn:hover {
+      background: rgba(99, 102, 241, 0.16);
+      color: #e2e8f0;
+    }
+    .mode-switch-btn.active {
+      background: #e09f3e;
+      color: #161424;
+    }
+    .mode-switch-btn.active.is-debug {
+      background: #6366f1;
+      color: #ffffff;
+    }
+    .debug-workbench-banner {
+      width: 100%;
+      max-width: 900px;
+      background: linear-gradient(90deg, rgba(49, 46, 129, 0.55), rgba(27, 26, 46, 0.92));
+      border: 1.5px solid #6366f1;
+      border-radius: 9px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+    .debug-quick-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .debug-quick-group button {
+      padding: 4px 8px;
+      font-size: 11.5px;
+    }
+
+    /* Compact Battle Guide Legend Chips */
+    .battle-legend-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 640px) {
+      .battle-legend-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .battle-chip {
+      background: #121122;
+      border: 1.5px solid #353357;
+      border-radius: 7px;
+      padding: 7px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+  </style>
+</head>
+<body class="mode-play">
+  <!-- Inline 16x16 Pixel-Art SVG Icon Sprite Sheet (Unified ART_STYLE.md Brass & Indigo Palette) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <defs>
+      <!-- Full Ruby Pixel Heart -->
+      <symbol id="px-heart-full" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="#141626" d="M3 2h3v1h1v1h2V3h1V2h3v1h1v1h1v4h-1v2h-1v1h-1v1h-1v1h-1v1H7v-1H6v-1H5v-1H4v-1H3V8H2V4h1V3h0z"/>
+        <path fill="#ef4444" d="M3 3h3v1h1v1h2V4h1V3h3v1h1v4h-1v2h-1v1h-1v1H9v1H7v-1H6v-1H5v-1H4V8H3V4h0z"/>
+        <path fill="#b91c1c" d="M13 5h1v3h-1v2h-1v1h-1v1H9v1H7v-1h2v-1h1v-1h1V9h1V7h1V5z"/>
+        <rect x="4" y="4" width="2" height="1" fill="#fca5a5"/>
+        <rect x="4" y="5" width="1" height="1" fill="#ffffff"/>
+      </symbol>
+      <!-- Empty Steel Pixel Heart -->
+      <symbol id="px-heart-empty" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="#0b0f1a" d="M3 2h3v1h1v1h2V3h1V2h3v1h1v1h1v4h-1v2h-1v1h-1v1h-1v1h-1v1H7v-1H6v-1H5v-1H4v-1H3V8H2V4h1V3h0z"/>
+        <path fill="#27344a" d="M3 3h3v1h1v1h2V4h1V3h3v1h1v4h-1v2h-1v1h-1v1H9v1H7v-1H6v-1H5v-1H4V8H3V4h0z"/>
+        <path fill="#151d2e" d="M4 4h2v1h1v1h2V5h1V4h2v4h-1v2h-1v1H9v1H7v-1H6v-1H5V8H4V4z"/>
+      </symbol>
+      <!-- Brass Pixel Lightning Bolt -->
+      <symbol id="px-bolt" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="#141626" d="M8 1h4v2h-1v2h-1v1h3v2h-1v1h-1v1h-1v1H9v1H8v2H5v-2h1v-2h1V9H4V7h1V6h1V5h1V3h1V1z"/>
+        <path fill="#facc15" d="M8 2h3v1h-1v2H9v2h3v1h-1v1h-1v1H9v1H8v2H6v-2h1V9h1V8H5V7h1V6h1V4h1V2z"/>
+        <rect x="8" y="3" width="1" height="3" fill="#fef08a"/>
+        <rect x="6" y="7" width="2" height="1" fill="#fef08a"/>
+      </symbol>
+      <!-- Pixel Speaker ON -->
+      <symbol id="px-sound-on" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="#cbd5e1" d="M2 6h3v4H2z"/>
+        <path fill="#f5d078" d="M5 5h1V4h1V3h2v10H7v-1H6v-1H5z"/>
+        <rect x="11" y="6" width="1" height="4" fill="#7dd3fc"/>
+        <rect x="13" y="4" width="1" height="8" fill="#38bdf8"/>
+      </symbol>
+      <!-- Pixel Speaker MUTED -->
+      <symbol id="px-sound-off" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="#64748b" d="M2 6h3v4H2z"/>
+        <path fill="#94a3b8" d="M5 5h1V4h1V3h2v10H7v-1H6v-1H5z"/>
+        <path fill="#f43f5e" d="M11 5h1v1h1V5h1v1h-1v1h-1v2h1v1h1v1h-1v-1h-1v1h-1v-1h1V9h1V7h-1V6h-1V5z"/>
+      </symbol>
+      <!-- Pixel Play Triangle -->
+      <symbol id="px-play" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="#f5d078" d="M4 3h2v1h2v1h2v1h2v1h1v2h-1v1h-2v1H8v1H6v1H4z"/>
+        <rect x="5" y="4" width="1" height="8" fill="#fef08a"/>
+      </symbol>
+      <!-- Pixel Field Guide Book -->
+      <symbol id="px-book" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="#141626" d="M2 2h11v12H2z"/>
+        <rect x="3" y="3" width="9" height="10" fill="#3b82f6"/>
+        <rect x="3" y="3" width="2" height="10" fill="#1d4ed8"/>
+        <rect x="6" y="4" width="5" height="2" fill="#f5d078"/>
+        <rect x="6" y="7" width="4" height="1" fill="#bfdbfe"/>
+        <rect x="6" y="9" width="3" height="1" fill="#bfdbfe"/>
+        <rect x="11" y="12" width="1" height="1" fill="#e2e8f0"/>
+      </symbol>
+      <!-- Pixel Brass Wind-Up Key (Iconic Winding Cat Emblem) -->
+      <symbol id="px-key" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="#d97706" d="M2 3h5v5H2zm7 0h5v5H9z"/>
+        <path fill="#facc15" d="M3 4h3v3H3zm7 0h3v3h-3z"/>
+        <rect x="4" y="5" width="1" height="1" fill="#141626"/>
+        <rect x="11" y="5" width="1" height="1" fill="#141626"/>
+        <rect x="7" y="5" width="2" height="8" fill="#facc15"/>
+        <rect x="6" y="11" width="4" height="2" fill="#d97706"/>
+        <rect x="7" y="5" width="1" height="6" fill="#fef08a"/>
+      </symbol>
+      <!-- Pixel Crossed Swords -->
+      <symbol id="px-swords" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="#141626" d="M2 2h3v1h1v1h1v1h2V4h1V3h1V2h3v3h-1v1h-1v1h-1v2h1v1h1v1h-1v2h-1v1h-2v-1h-1v-1H7v1H6v1H4v-1H3v-2h1v-1h1V9h1V7H5V6H4V5H3V4H2V2z"/>
+        <path fill="#e2e8f0" d="M3 3h2v1h1v1h1v1h1v1H7v1H6V7H5V6H4V5H3V3z"/>
+        <path fill="#cbd5e1" d="M11 3h2v2h-1v1h-1v1h-1v1H9V7h1V6h1V5h1V3z"/>
+        <path fill="#f5d078" d="M4 10h2v2H4zm6 0h2v2h-2z"/>
+        <rect x="3" y="12" width="2" height="1" fill="#92400e"/>
+        <rect x="11" y="12" width="2" height="1" fill="#92400e"/>
+      </symbol>
+      <!-- Pixel Arrow Right -->
+      <symbol id="px-arrow-r" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M2 7h8V5h1V4h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1V9H2z"/>
+      </symbol>
+      <!-- Pixel Arrow Left -->
+      <symbol id="px-arrow-l" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M14 7H6V5H5V4H4v1H3v1H2v1H1v2h1v1h1v1h1v1h1v-1h1V9h8z"/>
+      </symbol>
+      <!-- Pixel Moon (Midnight Alley) -->
+      <symbol id="px-moon" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="#facc15" d="M6 2h4v1H8v1H7v2H6v4h1v2h1v1h2v1H6v-1H4v-1H3v-2H2V6h1V4h1V3h2z"/>
+        <rect x="11" y="4" width="2" height="2" fill="#fef08a"/>
+        <rect x="12" y="8" width="1" height="1" fill="#fde68a"/>
+      </symbol>
+      <!-- Pixel Rug / Lamp (Living Room) -->
+      <symbol id="px-rug" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="5" y="2" width="6" height="4" fill="#fbbf24"/>
+        <rect x="6" y="3" width="4" height="2" fill="#fef08a"/>
+        <rect x="7" y="6" width="2" height="4" fill="#94a3b8"/>
+        <rect x="2" y="10" width="12" height="4" fill="#3b82f6"/>
+        <rect x="3" y="11" width="10" height="2" fill="#60a5fa"/>
+      </symbol>
+      <!-- Pixel Wood Tabletop -->
+      <symbol id="px-wood" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="2" y="3" width="12" height="10" fill="#92400e"/>
+        <rect x="3" y="4" width="10" height="3" fill="#b45309"/>
+        <rect x="3" y="8" width="10" height="4" fill="#d97706"/>
+        <rect x="4" y="5" width="4" height="1" fill="#f59e0b"/>
+        <rect x="8" y="9" width="4" height="1" fill="#92400e"/>
+      </symbol>
+      <!-- Pixel Fast Forward -->
+      <symbol id="px-ff" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="#7dd3fc" d="M2 4h1v1h2v1h1v1h1v2H6v1H5v1H3v1H2zm7 0h1v1h2v1h1v1h1v2h-1v1h-1v1h-2v1H9z"/>
+      </symbol>
+      <!-- Pixel Gear (Debug / Relics) -->
+      <symbol id="px-gear" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="#f5d078" d="M6 1h4v2h1v1h2V3h2v2h-1v2h2v2h-2v2h1v2h-2v-1h-2v1h-1v2H6v-2H5v-1H3v1H1v-2h1V9H0V7h2V5H1V3h2v1h2V3h1z"/>
+        <rect x="6" y="6" width="4" height="4" fill="#111827"/>
+        <rect x="7" y="7" width="2" height="2" fill="#b45309"/>
+      </symbol>
+      <!-- Pixel Brass Cat Paw (Welcome Logo) -->
+      <symbol id="px-paw" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="2" y="4" width="3" height="3" fill="#facc15"/>
+        <rect x="6" y="2" width="4" height="3" fill="#facc15"/>
+        <rect x="11" y="4" width="3" height="3" fill="#facc15"/>
+        <path fill="#f59e0b" d="M4 7h8v1h1v4h-1v1H4v-1H3V8h1z"/>
+        <rect x="5" y="8" width="6" height="3" fill="#fef08a"/>
+        <rect x="7" y="3" width="2" height="1" fill="#fef08a"/>
+      </symbol>
+      <!-- Pixel Twin Cards (Onboarding) -->
+      <symbol id="px-cards" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="2" y="3" width="7" height="10" fill="#1e293b"/>
+        <rect x="3" y="4" width="5" height="8" fill="#60a5fa"/>
+        <rect x="7" y="2" width="7" height="11" fill="#141626"/>
+        <rect x="8" y="3" width="5" height="9" fill="#f5d078"/>
+        <rect x="9" y="5" width="3" height="3" fill="#141626"/>
+        <rect x="10" y="6" width="1" height="1" fill="#fef08a"/>
+      </symbol>
+      <!-- Pixel Enemy Target Emblem -->
+      <symbol id="px-enemy" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="#f43f5e" d="M4 3h8v1h1v7h-1v1H4v-1H3V4h1z"/>
+        <rect x="5" y="5" width="2" height="2" fill="#141626"/>
+        <rect x="9" y="5" width="2" height="2" fill="#141626"/>
+        <rect x="5" y="5" width="1" height="1" fill="#fff"/>
+        <rect x="9" y="5" width="1" height="1" fill="#fff"/>
+        <rect x="6" y="9" width="4" height="2" fill="#141626"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Debug-Only Top Workbench Header (completely hidden in Play Mode!) -->
+  <div class="header debug-only">
+    <div class="title-group">
+      <h1>🐾 发条猫猫 <span style="font-size:13px;color:#93c5fd;font-weight:700;">· 🛠️ 调试工作台</span></h1>
+      <p>实时调参 · BGM 35首曲库 · 关卡直跳 · 猫猫档位直跳 · 12 件试玩遗物箱</p>
+    </div>
+    <div class="beat-box">
+      <div class="beat-dots" title="BGM 4拍节拍灯">
+        <div class="beat-dot"></div>
+        <div class="beat-dot"></div>
+        <div class="beat-dot"></div>
+        <div class="beat-dot"></div>
+      </div>
+      <div class="mode-switch" role="tablist" aria-label="界面模式切换">
+        <button id="btnModePlay" type="button" class="mode-switch-btn active" role="tab" aria-selected="true">🎮 返回游玩</button>
+        <button id="btnModeDebug" type="button" class="mode-switch-btn is-debug" role="tab" aria-selected="false">🛠️ 调试中</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Discreet Top-Right Debug Switch in Play Mode (1-click access without polluting game viewport) -->
+  <div class="dev-corner-bar">
+    <button id="btnCornerDebug" type="button" class="dev-corner-btn" title="进入开发者调试工作台（或按 F9）">
+      <svg class="px-ico"><use href="#px-gear"/></svg>
+      <span>调试</span>
+    </button>
+  </div>
+
+  <!-- Debug-Only: Quick Stage / Stamina Controls -->
+  <div class="debug-workbench-banner debug-only">
+    <div class="debug-quick-group">
+      <strong style="color:#ffd166;">⚡ 快捷跳关：</strong>
+      <button type="button" data-debug-stage="1">第 1 关</button>
+      <button type="button" data-debug-stage="2">第 2 关</button>
+      <button type="button" data-debug-stage="3">第 3 关(精英)</button>
+      <button type="button" data-debug-stage="4">第 4 关(Boss)</button>
+    </div>
+    <div class="debug-quick-group">
+      <strong style="color:#72efdd;">⚡ 气力：</strong>
+      <button id="btnDebugAddStamina" type="button">+50 气力</button>
+      <button id="btnDebugFullStamina" type="button">回满 100</button>
+    </div>
+    <div class="debug-quick-group">
+      <strong style="color:#fca5a5;">🌙 场地/大招：</strong>
+      <button id="btnDebugAlleyCutscene" type="button" title="直接触发深夜巷道满噪微过场（镜头拉窗→生气女人背影→丢物→落点预警）">🪟 预览满噪过场</button>
+      <button id="btnDebugLivingRoom" type="button" title="一键进入客厅地毯战场，实测厚绒-20%移距、方案4拨毛摇晃与巡逻扫地机器人">🤖 体验客厅扫地机</button>
+      <button id="btnDebugCardBreakout" type="button" title="直接预览第3张卡「打破第四面墙」小老鼠偷小鱼干→橘猫拍裂破框→无缝进巷道战斗过场">🎬 预览破框过场</button>
+      <button id="btnDebugTenMouseTutorial" type="button" title="直接跳进 Plan A「我要打十个！」单猫实战教学">🐱 预览打十个</button>
+      <button id="btnDebugTankShowcase" type="button" class="primary" title="一键进入深夜巷道试看橘猫大招（6×斜切敲锣独奏 Cut-In → 通天起跳光柱 → 1.75×巨化泰山压顶 + 地面龟裂）">🛡️ 试看橘猫大招</button>
+      <button id="btnDebugShadowShowcase" type="button" class="primary" title="一键进入深夜巷道试看黑猫大招（关灯红眼+短发条独奏 Cut-In → 池底金光 → 360°满月爪轮背刺 + 满星极速连斩）">🥷 试看黑猫大招</button>
+      <button id="btnDebugMageShowcase" type="button" class="primary" title="一键进入深夜巷道试看无毛猫大招（毛毯电音狂蹭→巨掌 BOOP! Cut-In → 全屏蓝白电树 + 1.35×卡通 X 光骨架 → 静电毛毛云）">🧙 试看无毛猫大招</button>
+    </div>
+  </div>
+
+  <!-- Debug-Only: BGM 13-Scheme 35-Track Tree -->
+  <div class="track-bar-head debug-only" style="background:#151e30;border:1.5px solid #2d3e5c;border-radius:6px;padding:7px 12px;">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <strong>🎧 BGM 曲库</strong>
+      <span id="currentTrackChip" style="font-size:12px;color:#ffd166;font-weight:600;">🎵 发条猫猫进行曲</span>
+      <span id="trackBarHint" style="font-size:12px;color:#94a3b8;">共 13 套方案 · 35 首</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <button id="btnExpandAllSchemes" type="button" class="hidden" style="padding:4px 9px;font-size:12px;">展开全部</button>
+      <button id="btnToggleTracks" type="button" style="padding:4px 10px;font-size:12px;">▾ 展开曲库</button>
+    </div>
+  </div>
+  <div id="trackBar" class="track-tree hidden debug-only" aria-label="试听并选择 BGM 方案树"></div>
+
+  <!-- Full-viewport seamless overlay canvas splicing the receding stamina bar right edge straight into the cat's key! -->
+  <canvas id="siphonBridgeCanvas" class="siphon-bridge-canvas" aria-hidden="true"></canvas>
+
+  <div class="portrait-tip" role="note">📱 建议横屏游玩，或使用电脑端开启声音体验更佳！</div>
+
+  <!-- Unified Single Game Viewport Frame -->
+  <div id="gameFrame" class="game-frame">
+    <!-- 1. Compact Single-Row Top HUD Bezel -->
+    <div id="hudBar" class="hud-bar">
+      <div class="hud-left">
+        <span id="roundLabel" class="hud-stage-badge">第 1 / 4 关</span>
+        <span id="heartsDisplay" class="hearts-pill" title="剩余容错生命（3 颗心）"></span>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-stamina-meta">
+          <span class="hud-stamina-label">
+            <svg class="px-ico px-ico-sm"><use href="#px-bolt"/></svg>
+            <span>气力</span>
+            <strong id="staminaValue" class="stamina-value-num">100 / 100</strong>
+            <span id="staminaSpentChip" class="stamina-spent-chip">-0</span>
+          </span>
+          <span class="tip-wrap">
+            <span id="carryoverBadge" class="hud-carry-pill">下关 +30</span>
+            <span class="tip-pop" style="right:0;left:auto;"><strong>气力池规则</strong><br />全队每回合共享 100 气力，越拧越耗气；剩余气力按 <strong>30%</strong> 结转到下一关！</span>
+          </span>
+        </div>
+        <div id="staminaTrackWrap" class="stamina-track-wrap">
+          <div id="staminaTrack" class="stamina-track">
+            <div id="staminaGhost" class="stamina-ghost"></div>
+            <div id="staminaBarFill" class="stamina-fill"></div>
+            <div class="stamina-ticks" aria-hidden="true">
+              <span style="left:25%"></span>
+              <span style="left:50%"></span>
+              <span style="left:75%"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btnAudioToggle" class="hud-icon-btn" title="点击开启或静音 BGM">
+          <svg class="px-ico"><use href="#px-play"/></svg><span>音乐</span>
+        </button>
+        <button id="btnOpenGuide" class="hud-icon-btn play-only" title="查看视听图鉴">
+          <svg class="px-ico"><use href="#px-book"/></svg><span>图鉴</span>
+        </button>
+        <button id="btnStartTutorial" class="hud-icon-btn hud-icon-accent play-only" title="启动新手教学">
+          <svg class="px-ico"><use href="#px-key"/></svg><span>教学</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. Integrated Clockwork Relic Strip (auto-collapsed when empty in Play Mode) -->
+    <div id="relicTray" class="relic-tray is-empty" aria-label="已装备发条遗物"></div>
+
+    <!-- 3. Interactive Tutorial Bar (integrated flush inside frame) -->
+    <div id="tutorialBar" class="tutorial-bar hidden">
+      <div class="tut-top">
+        <div class="tut-steps">
+          <span class="tut-pill" data-step="1">1. 吃齿轮回弦</span>
+          <span class="tut-pill" data-step="2">2. 拍飞前鼠</span>
+          <span class="tut-pill" data-step="3">3. 拖大招清场</span>
+          <span class="tut-pill" data-step="4">4. 全部搞定</span>
+        </div>
+        <button id="btnExitTutorial">✕ 跳过教学</button>
+      </div>
+      <div id="tutBody" class="tut-body"></div>
+      <div id="tutActions" class="tut-actions"></div>
+    </div>
+
+    <!-- 4. Main Canvas Stage (edge-to-edge inside .game-frame) -->
+    <div class="stage-wrap">
+      <button id="btnBackToSelect" class="stage-back-btn hidden">← 返回选猫 [ESC]</button>
+      <canvas id="stage" width="900" height="440"></canvas>
+
+      <!-- Floating translucent status toast inside stage (replaces blog-style timing banner) -->
+      <div id="timingReadout" class="timing-banner">
+        点击任意猫猫进入特写界面，长按画面或空格键开始扭发条！
+      </div>
+
+      <!-- Indie-Game First-Time Welcome Screen (full-frame inside .game-frame!) -->
+      <div id="welcomeOverlay" class="welcome-overlay" role="region" aria-label="发条猫猫欢迎界面">
+        <canvas id="welcomeCanvas" class="welcome-canvas" width="900" height="440"></canvas>
+        <div class="welcome-content">
+          <h2 class="welcome-title">
+            <svg class="px-ico px-ico-lg"><use href="#px-paw"/></svg>
+            <span>发条猫猫</span>
+            <span class="tutorial-only-badge">序章试玩</span>
+          </h2>
+          <p class="welcome-sub">长按上弦 · 听声咔嚓急停 · 自由桌面微缩战棋</p>
+          <div class="welcome-cta-row">
+            <button id="btnWelcomeTutorial" type="button" class="welcome-btn-hero">
+              <svg class="px-ico"><use href="#px-cards"/></svg>
+              <span>新手引导</span>
+            </button>
+            <button id="btnWelcomeStart" type="button" class="welcome-btn-sec">
+              <svg class="px-ico"><use href="#px-play"/></svg>
+              <span>开始游戏</span>
+            </button>
+          </div>
+          <button id="btnWelcomeGuide" type="button" class="welcome-link-btn">
+            <svg class="px-ico px-ico-sm"><use href="#px-book"/></svg>
+            <span>视听图鉴</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Plan C + B Interactive 3-Card Flip Onboarding Overlay -->
+      <div id="cardTutorialOverlay" class="card-tut-overlay hidden" role="dialog" aria-modal="true" aria-label="卡牌翻页新手引导">
+        <canvas id="cardOnboardingCanvas" class="card-tut-canvas" width="900" height="440"></canvas>
+
+        <div class="card-tut-top">
+          <div class="card-tut-badge">
+            🃏 新手卡牌引导 · <span id="cardTutStepLabel">1/3 · 共享气力</span>
+          </div>
+          <button id="btnCardTutSkip" type="button" class="card-tut-skip">✕ 跳过引导</button>
+        </div>
+
+        <div class="card-tut-footer">
+          <div class="card-tut-nav-side">
+            <button id="btnCardTutPrev" type="button" class="card-tut-btn soft-hidden">⬅ 上一页</button>
+          </div>
+
+          <div class="card-gear-stepper" role="tablist" aria-label="新手引导卡牌页码">
+            <button type="button" class="card-gear-dot active" data-card-step="1"><span class="gear-ico">⚙️</span>1 气力</button>
+            <button type="button" class="card-gear-dot" data-card-step="2"><span class="gear-ico">⚙️</span>2 猫猫</button>
+            <button type="button" class="card-gear-dot" data-card-step="3"><span class="gear-ico">⚙️</span>3 扭发条</button>
+          </div>
+
+          <div class="card-tut-nav-side right">
+            <span id="cardTutHoldHint" class="card-tut-hold-pill hidden">长按右卡 / 空格 · 变红松手</span>
+            <button id="btnCardTutRetry" type="button" class="card-tut-btn hidden">↺ 再扭一次</button>
+            <button id="btnCardTutNext" type="button" class="card-tut-btn hero">下一页 ➡</button>
+            <button id="btnCardTutPractice" type="button" class="card-tut-btn hero hidden">⚔️ 上场打十个！➡</button>
+            <button id="btnCardTutPlayNow" type="button" class="card-tut-btn hidden">▶ 直接开战</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Integrated Bottom Action Console -->
+    <div id="stageFlowBar" class="stage-flow-bar">
+      <div id="flowLeft" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div id="enemyPreviewPill" class="enemy-preview-pill"></div>
+        <button id="btnReturnToWinding" class="hidden">
+          <svg class="px-ico px-ico-sm"><use href="#px-arrow-l"/></svg>
+          <span>返回上弦</span>
+        </button>
+        <button id="btnToggleScene" class="scene-toggle-btn hidden" title="一键轮换战斗场景：深夜巷道 ⇄ 客厅地毯（扫地机器人）⇄ 复古木桌">
+          <svg class="px-ico"><use href="#px-moon"/></svg>
+          <span>深夜巷道</span>
+        </button>
+      </div>
+      <div id="flowRight" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button id="btnEmergencyCrank" class="crank-btn hidden" title="每关 1 次：消耗战前剩余气力，在战斗中给任意猫猫现场补扭上弦">
+          <svg class="px-ico"><use href="#px-key"/></svg>
+          <span>应急摇把 (1)</span>
+        </button>
+        <button id="btnToggleSpeed" class="hidden">
+          <svg class="px-ico px-ico-sm"><use href="#px-ff"/></svg>
+          <span>倍速 <span class="px-num">1×</span></span>
+        </button>
+        <button id="btnGoToBoard" class="primary">
+          <svg class="px-ico"><use href="#px-swords"/></svg>
+          <span>前往布阵</span>
+          <svg class="px-ico px-ico-sm"><use href="#px-arrow-r"/></svg>
+        </button>
+        <button id="btnStartFight" class="primary hidden">
+          <svg class="px-ico"><use href="#px-swords"/></svg>
+          <span>开始战斗</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 6. Integrated Ultimate Skill Drag Dock (visible during fighting!) -->
+    <div id="skillDock" class="skill-dock hidden" aria-label="猫猫手控大招栏"></div>
+  </div>
+
+  <!-- Debug-Only Full Tuning & Sandbox Panels (completely hidden in Normal Play Interface!) -->
+  <div id="debugPanelsWrap" class="debug-only" style="width:100%;max-width:900px;">
+  <div class="bottom-grid">
+    <div class="panel">
+      <h2>📈 气力边际递减实时观察（前期省气、后期暴耗、咔嚓跃升）</h2>
+      <canvas id="curveCanvas" width="460" height="148"></canvas>
+      <div class="actions">
+        <button id="btnNextRound" class="primary">➡ 模拟下一回合（体验 30% 气力结转）</button>
+        <button id="btnResetRound">↺ 重置本回合 [R]</button>
+        <button id="btnPreviewSnapped">👀 预览全状态卡片</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>🎛️ 手感与视听调参面板（实时生效）</h2>
+      <div class="control-row">
+        <span>音乐速度 (BPM)</span>
+        <input id="sliderBpm" type="range" min="76" max="150" step="2" value="120" />
+        <strong id="valBpm" style="width:62px;text-align:right">120 BPM</strong>
+      </div>
+      <div class="control-row">
+        <span>咔嚓急停窗口</span>
+        <input id="sliderWindow" type="range" min="180" max="440" step="10" value="300" />
+        <strong id="valWindow" style="width:62px;text-align:right">300 ms</strong>
+      </div>
+      <div class="control-row">
+        <span>蓝牙音频延迟补偿</span>
+        <input id="sliderOffset" type="range" min="0" max="140" step="10" value="0" />
+        <strong id="valOffset" style="width:62px;text-align:right">0 ms</strong>
+      </div>
+      <div class="control-row">
+        <span>咔嚓提示通道</span>
+        <select id="selectCueMode">
+          <option value="both" selected>视听双提示（推荐：咔嚓声 + 猫耳/星芒）</option>
+          <option value="audio">纯听觉盲测（关闭咔嚓视觉闪烁）</option>
+          <option value="visual">静音纯视觉（测试无声环境可玩性）</option>
+        </select>
+      </div>
+      <div class="relic-sandbox-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+          <span style="color:#7dd3fc;font-weight:700;">🔍 猫猫档位直跳调试（选中猫 + 点档位即看特写）</span>
+          <span id="debugCatLabel" style="color:#ffd166;font-size:11px;font-weight:700;">当前：影爪黑猫</span>
+        </div>
+        <div id="debugCatRow" class="relic-sandbox-grid"></div>
+        <div id="debugTierRow" class="relic-sandbox-grid">
+          <button type="button" class="relic-toggle-btn" data-debug-tier="idle">💤 打盹(0)</button>
+          <button type="button" class="relic-toggle-btn" data-debug-tier="t0">🐾 0档(20)</button>
+          <button type="button" class="relic-toggle-btn" data-debug-tier="t1">✨ 1档(55)</button>
+          <button type="button" class="relic-toggle-btn" data-debug-tier="t2">⚡ 2档(90)</button>
+          <button type="button" class="relic-toggle-btn" data-debug-tier="t3">🔥 3档狂热</button>
+          <button type="button" class="relic-toggle-btn" data-debug-tier="snapped">⚠️ 滑牙彩蛋</button>
+        </div>
+      </div>
+      <div class="relic-sandbox-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+          <span style="color:#ffd166;font-weight:700;">🎁 试玩遗物箱（点击即时装卸体验效果）</span>
+          <button id="btnClearRelics" type="button" style="padding:2px 7px;font-size:11px;">清空遗物</button>
+        </div>
+        <div id="relicSandboxGrid" class="relic-sandbox-grid"></div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <!-- Paginated Visual-First Cue Guide Modal (3 Pages: Stamina | Winding States | Tabletop Tension) -->
+  <div id="guideModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="发条猫猫视听图鉴">
+    <div class="guide-modal">
+      <div class="guide-head">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <h2>📖 视听图鉴</h2>
+          <div class="guide-tabs">
+            <button type="button" class="guide-tab active" data-guide-tab="1">1. ⚡ 气力 → 活力</button>
+            <button type="button" class="guide-tab" data-guide-tab="2">2. 🐾 上弦状态</button>
+            <button type="button" class="guide-tab" data-guide-tab="3">3. ⚔️ 桌战 × 张力</button>
+          </div>
+        </div>
+        <button id="btnCloseGuide">✕</button>
+      </div>
+
+      <!-- Page 1: Stamina Pool & How It Powers Up Cats -->
+      <div id="guidePage1" class="guide-page">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong style="color:#7dd3fc;font-size:14px;">⚡ 消耗气力 → 注入猫猫活力</strong>
+          <span class="tip-wrap">
+            <button type="button" class="tip-btn" aria-label="气力规则技巧">?</button>
+            <span class="tip-pop"><strong>⚡ 气力池规则</strong><br />全队每回合共享 100 气力；越拧越耗气（前省后贵），剩余气力按 <strong>30%</strong> 结转到下一关（上限 +30）。上弦途中会隐藏具体数值，专注听声看动画！</span>
+          </span>
+        </div>
+
+        <canvas id="guideStaminaCanvas" class="guide-stamina-stage" width="720" height="230"></canvas>
+
+        <div class="stamina-tier-legend">
+          <div class="legend-chip">
+            <div class="legend-bar" style="background:linear-gradient(90deg,#38bdf8,#4ade80,#facc15,#fb7185,#c084fc);"></div>
+            <span>75%~100% · 充沛</span>
+          </div>
+          <div class="legend-chip">
+            <div class="legend-bar" style="background:linear-gradient(90deg,#22d3ee,#4ade80,#a3e635);"></div>
+            <span>50%~74% · 稳健</span>
+          </div>
+          <div class="legend-chip">
+            <div class="legend-bar" style="background:linear-gradient(90deg,#d97706,#f59e0b,#fde047);"></div>
+            <span>25%~49% · 偏紧</span>
+          </div>
+          <div class="legend-chip">
+            <div class="legend-bar" style="background:linear-gradient(90deg,#b91c1c,#ef4444,#f97316);"></div>
+            <span>&lt;25% · 见底警戒</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Page 2: Cat 4 Audio-Visual Signals (Live Zoomable Thumbnails + SFX + Hover "?") -->
+      <div id="guidePage2" class="guide-page hidden">
+        <div class="cue-grid">
+          <div class="cue-card" style="border-color:#4ade80;">
+            <div class="cue-card-top">
+              <strong style="color:#4ade80;">✨ 1档 · 活跃</strong>
+              <div class="cue-tools">
+                <button type="button" data-preview-sfx="tier1">▶ 试听</button>
+                <span class="tip-wrap">
+                  <button type="button" class="tip-btn" aria-label="查看技巧">?</button>
+                  <span class="tip-pop"><strong>技巧 · 省气见好就收</strong><br />绿圈弹出并伴随「叮~」即跨过 1 档，此时松手消耗极少气力，适合前排工具猫与多猫均分。</span>
+                </span>
+              </div>
+            </div>
+            <div class="cue-thumb-wrap" data-zoom-cue="tier1" title="点击放大查看动效">
+              <canvas class="cue-thumb" data-cue-canvas="tier1" width="320" height="150"></canvas>
+              <span class="cue-zoom-tag">🔍 放大</span>
+            </div>
+          </div>
+
+          <div class="cue-card" style="border-color:#c084fc;">
+            <div class="cue-card-top">
+              <strong style="color:#c084fc;">⚡ 2档 · 亢奋</strong>
+              <div class="cue-tools">
+                <button type="button" data-preview-sfx="tier2">▶ 试听</button>
+                <span class="tip-wrap">
+                  <button type="button" class="tip-btn" aria-label="查看技巧">?</button>
+                  <span class="tip-pop"><strong>技巧 · 稳健副C甜点</strong><br />史诗紫双圈 + 绕身星点 +「叮咚！」代表进入 2 档强化技能；不想冒险赌咔嚓可在此稳妥松手。</span>
+                </span>
+              </div>
+            </div>
+            <div class="cue-thumb-wrap" data-zoom-cue="tier2" title="点击放大查看动效">
+              <canvas class="cue-thumb" data-cue-canvas="tier2" width="320" height="150"></canvas>
+              <span class="cue-zoom-tag">🔍 放大</span>
+            </div>
+          </div>
+
+          <div class="cue-card" style="border-color:#ff2e4c;">
+            <div class="cue-card-top">
+              <strong style="color:#ff4d6d;">🔥 3档 · 咔嚓急停</strong>
+              <div class="cue-tools">
+                <button type="button" data-preview-sfx="click">▶ 试听</button>
+                <span class="tip-wrap">
+                  <button type="button" class="tip-btn" aria-label="查看技巧">?</button>
+                  <span class="tip-pop"><strong>技巧 · 灵光一线破格！</strong><br />发条烧红冒烟、猫背炸毛、四周聚拢集中线即为临界预兆；听到清脆「咔嚓！」+ 猫耳竖起白星芒瞬间松手，暴涨 +35%~50% 活力！</span>
+                </span>
+              </div>
+            </div>
+            <div class="cue-thumb-wrap" data-zoom-cue="click" title="点击放大查看动效">
+              <canvas class="cue-thumb" data-cue-canvas="click" width="320" height="150"></canvas>
+              <span class="cue-zoom-tag">🔍 放大</span>
+            </div>
+          </div>
+
+          <div class="cue-card" style="border-color:#d97706;">
+            <div class="cue-card-top">
+              <strong style="color:#f59e0b;">⚠️ 过载故障</strong>
+              <div class="cue-tools">
+                <button type="button" data-preview-sfx="overwind">▶ 试听</button>
+                <span class="tip-wrap">
+                  <button type="button" class="tip-btn" aria-label="查看技巧">?</button>
+                  <span class="tip-pop"><strong>警惕 · 晚松拧过头</strong><br />「咔嚓！」后超时未松手会崩弹滑牙：卡片变黄黑警戒并冒灰烟，活力跌至 45、已耗气力不退且本回合锁死。</span>
+                </span>
+              </div>
+            </div>
+            <div class="cue-thumb-wrap" data-zoom-cue="overwind" title="点击放大查看动效">
+              <canvas class="cue-thumb" data-cue-canvas="overwind" width="320" height="150"></canvas>
+              <span class="cue-zoom-tag">🔍 放大</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Page 3: Tabletop Combat & Dynamic Clockwork Tension (Live 3-Scene Mini Diorama!) -->
+      <div id="guidePage3" class="guide-page hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong style="color:#72efdd;font-size:14px;">⚔️ 动态发条张力 × 桌面齿轮博弈</strong>
+          <span class="tip-wrap">
+            <button type="button" class="tip-btn" aria-label="张力与桌战规则">?</button>
+            <span class="tip-pop"><strong>⚙️ 发条张力规则</strong><br />活力化为初始张力驱动<strong>敏捷（时间轴+蓝圈）</strong>与<strong>攻击</strong>；每次行动逐步松弦至<strong>档位保底线</strong>后锁死（血盾与技能档位永不衰减）。</span>
+          </span>
+        </div>
+
+        <canvas id="guideBattleCanvas" class="guide-stamina-stage" width="720" height="230"></canvas>
+
+        <div class="battle-legend-grid">
+          <div class="battle-chip" style="border-color:#38bdf8;">
+            <span>⚙️ 松弦保底</span>
+            <span class="tip-wrap">
+              <button type="button" class="tip-btn" style="width:20px;height:20px;font-size:11px;" aria-label="松弦保底说明">?</button>
+              <span class="tip-pop"><strong>⚙️ 双槽节奏 &amp; 张力保底</strong><br />每轮拥有 <strong>1 移动 + 1 出招</strong>（任意顺序，点远敌自动<strong>一键走A</strong>）；走/攻按发条规格松弦至白色保底线，未出招结束则蓄势回弦 <strong>+6%</strong>！</span>
+            </span>
+          </div>
+          <div class="battle-chip" style="border-color:#72efdd;">
+            <span>🤝 主动传弦</span>
+            <span class="tip-wrap">
+              <button type="button" class="tip-btn" style="width:20px;height:20px;font-size:11px;" aria-label="主动传弦说明">?</button>
+              <span class="tip-pop"><strong>⚙️ 主动齿轮啮合</strong><br />点猫猫头顶<strong>【⚙️ 传弦】</strong>可把富余张力传给金圈内友猫，最多双方持平且不超对方开局初始张力！</span>
+            </span>
+          </div>
+          <div class="battle-chip" style="border-color:#ffd166;">
+            <span>💥 过载/摇把</span>
+            <span class="tip-wrap">
+              <button type="button" class="tip-btn" style="width:20px;height:20px;font-size:11px;" aria-label="过载与摇把说明">?</button>
+              <span class="tip-pop"><strong>💥 过载放弦 &amp; 🔧 应急摇把</strong><br />插队大招自动泄放余弦换最高 <strong>+30%</strong> 威力；战前省下的余气可在战中点击<strong>应急摇把</strong>现场补扭 1 次！</span>
+            </span>
+          </div>
+          <div class="battle-chip" style="border-color:#f472b6;">
+            <span>🏆 齿轮/返气</span>
+            <span class="tip-wrap">
+              <button type="button" class="tip-btn" style="width:20px;height:20px;font-size:11px;" aria-label="金齿轮与余弦返气说明">?</button>
+              <span class="tip-pop"><strong>⚙️ 金齿轮 &amp; 敌方打松 &amp; 余弦返气</strong><br />破盾/击杀掉金齿轮，走位踩过回弦 <strong>+15%</strong>；重击可打松敌方发条，高余弦速通还能额外返气进下一关！</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-footer">
+        <div class="actions" style="margin:0;">
+          <button id="btnGuidePrev" type="button" class="hidden">⬅ 上一页</button>
+          <button id="btnGuideNext" type="button" class="primary">下一页 ➡</button>
+        </div>
+        <div class="actions" style="margin:0;">
+          <button id="btnGuideStartTut" class="primary">🎓 60秒单猫教学</button>
+          <button id="btnCloseGuideBottom">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zoomed-In Cue Lightbox Modal -->
+  <div id="zoomModal" class="modal-backdrop hidden" style="z-index:60;" role="dialog" aria-modal="true" aria-label="动效放大预览">
+    <div class="zoom-modal">
+      <div class="guide-head">
+        <h2 id="zoomTitle">放大预览</h2>
+        <div class="cue-tools">
+          <button id="btnZoomPlaySfx" class="primary">▶ 试听音效</button>
+          <button id="btnCloseZoom">✕</button>
+        </div>
+      </div>
+      <canvas id="zoomCanvas" width="580" height="310"></canvas>
+    </div>
+  </div>
+
+  <!-- Post-Battle Minimalist Visual Settlement Modal -->
+  <div id="battleResultModal" class="modal-backdrop hidden" style="z-index:65;" role="dialog" aria-modal="true" aria-label="战斗结算">
+    <div class="zoom-modal" style="max-width:540px;">
+      <div class="guide-head">
+        <h2 id="battleResultTitle">🏆 战斗胜利！</h2>
+        <span id="battleResultHearts" style="font-size:16px;">❤️❤️❤️</span>
+      </div>
+      <div id="battleResultSub" style="font-size:13px;color:#fde68a;"></div>
+      <div id="battleDmgList" class="dmg-list"></div>
+      <div id="battleResultActions" class="actions" style="justify-content:flex-end;margin-top:6px;"></div>
+    </div>
+  </div>
+
+  <!-- M3 Post-Battle 3-Pick-1 Clockwork Relic Draft Modal -->
+  <div id="relicDraftModal" class="modal-backdrop hidden" style="z-index:70;" role="dialog" aria-modal="true" aria-label="发条遗物三选一">
+    <div class="relic-draft-modal">
+      <div class="guide-head">
+        <div>
+          <h2 id="relicDraftTitle" style="margin:0;color:#ffd166;">🎁 战后发条工坊 · 遗物三选一</h2>
+          <div id="relicDraftSub" style="font-size:12px;color:#94a3b8;margin-top:3px;">挑一件改写上弦或桌战规则的发条遗物，悬停 ? 可看详情</div>
+        </div>
+        <button id="btnRerollRelics" type="button">🎲 换一批 (1)</button>
+      </div>
+      <div id="relicDraftGrid" class="relic-draft-grid"></div>
+    </div>
+  </div>
+
+  <script>window.WINDING_CAT_CONFIG = {"tutorialOnly": true};</script>
+  <script src="sprites.js"></script>
+  <script src="enemies.js"></script>
+  <script src="relics.js"></script>
+  <script src="audio.js"></script>
+  <script src="battle.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
