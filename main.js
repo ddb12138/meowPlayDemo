@@ -256,11 +256,8 @@
   const playtestConfig = (window.WINDING_CAT_CONFIG && typeof window.WINDING_CAT_CONFIG === 'object')
     ? window.WINDING_CAT_CONFIG
     : {};
-  const tutorialOnlyMode = Boolean(
-    playtestConfig.tutorialOnly ||
-    window.TUTORIAL_ONLY_DEMO === true ||
-    initialModeParam === 'tutorial'
-  );
+  // Standalone playtest build: always locked to tutorial-only mode regardless of URL or cache
+  const tutorialOnlyMode = true;
   const playtestFeedbackUrl = typeof playtestConfig.feedbackUrl === 'string'
     ? playtestConfig.feedbackUrl.trim()
     : '';
@@ -3143,7 +3140,7 @@
     zoomModalEl.classList.add('hidden');
   }
 
-  btnOpenGuide.addEventListener('click', openGuideModal);
+  if (btnOpenGuide) btnOpenGuide.addEventListener('click', openGuideModal);
   btnCloseGuide.addEventListener('click', closeGuideModal);
   btnCloseGuideBottom.addEventListener('click', closeGuideModal);
   guideModalEl.addEventListener('click', (e) => {
@@ -7297,7 +7294,7 @@
   }
 
   btnStartTutorial.addEventListener('click', openCardOnboarding);
-  btnExitTutorial.addEventListener('click', () => exitTutorial(false));
+  if (btnExitTutorial) btnExitTutorial.addEventListener('click', () => exitTutorial(false));
 
   sliderBpm.addEventListener('input', () => {
     const v = parseInt(sliderBpm.value, 10);

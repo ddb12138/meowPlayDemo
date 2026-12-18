@@ -65,12 +65,7 @@ window.WindingBattle = (function () {
       img.src = src;
       return img;
     };
-    const isTutorialOnlyBuild = Boolean(
-      typeof window !== 'undefined' &&
-      ((window.WINDING_CAT_CONFIG && window.WINDING_CAT_CONFIG.tutorialOnly) ||
-        window.TUTORIAL_ONLY_DEMO === true ||
-        new URLSearchParams(window.location.search).get('mode') === 'tutorial')
-    );
+    const isTutorialOnlyBuild = true;
     BATTLE_ART.alleyBackdrop = load('./assets/alley_backdrop.jpg');
     if (!isTutorialOnlyBuild) {
       BATTLE_ART.livingRoomBackdrop = load('./assets/living_room_backdrop.jpg');
